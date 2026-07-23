@@ -1,0 +1,42 @@
+Python
+Java
+C
+C++
+JavaScript
+TypeScript
+HTML
+CSS
+React
+Next.js
+Node.js
+Express
+Django
+Flask
+FastAPI
+SQL
+MySQL
+PostgreSQL
+MongoDB
+SQLite
+Power BI
+Tableau
+Excel
+Git
+GitHub
+Docker
+Kubernetes
+AWS
+Azure
+GCP
+Machine Learning
+Deep Learning
+TensorFlow
+PyTorch
+Scikit-learn
+Pandas
+NumPy
+OpenCV
+NLP
+Data Analysis
+REST API
+Linux

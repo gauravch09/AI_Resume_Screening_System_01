@@ -1,0 +1,23 @@
+.stApp{
+
+background:#F4F7FC;
+
+}
+
+h1{
+
+color:#0E4D92;
+
+}
+
+div[data-testid="stSidebar"]{
+
+background:#0F172A;
+
+}
+
+div[data-testid="stSidebar"] *{
+
+color:white;
+
+}
