@@ -1,11 +1,10 @@
-import streamlit as st
 import os
+import streamlit as st
 
 from utils.parser import ResumeParser
 from utils.ats import ATS
 
 UPLOAD_FOLDER = "uploads"
-
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 st.title("🎯 ATS Score Calculator")
@@ -21,6 +20,7 @@ jd = st.text_area(
 
 if resume and jd:
 
+    # Save Uploaded Resume
     path = os.path.join(
         UPLOAD_FOLDER,
         resume.name
@@ -29,55 +29,76 @@ if resume and jd:
     with open(path, "wb") as f:
         f.write(resume.getbuffer())
 
-    if resume.name.endswith(".pdf"):
+    # Extract Resume Text
+    if resume.name.lower().endswith(".pdf"):
         resume_text = ResumeParser.extract_pdf(path)
     else:
         resume_text = ResumeParser.extract_docx(path)
 
+    # Calculate ATS
     result = ATS.calculate_score(
         resume_text,
         jd
     )
 
-    st.header("ATS Result")
+    # Debug (remove later)
+    st.write("DEBUG:", result)
+
+    st.header("📊 ATS Result")
 
     st.metric(
         "ATS Score",
-        f"{result['score']} %"
+        f"{result.get('score', 0)} %"
     )
 
-    st.progress(result["score"] / 100)
+    st.progress(result.get("score", 0) / 100)
 
-    st.write("---")
+    st.divider()
 
     col1, col2 = st.columns(2)
 
     with col1:
 
-        st.subheader("Matched Skills")
+        st.subheader("✅ Matched Skills")
 
-        if result["matched"]:
-            for skill in result["matched"]:
+        matched = result.get("matched", [])
+
+        if matched:
+            for skill in matched:
                 st.success(skill)
         else:
-            st.warning("No skills matched")
+            st.warning("No matched skills")
 
     with col2:
 
-        st.subheader("Missing Skills")
+        st.subheader("❌ Missing Skills")
 
-        if result["missing"]:
-            for skill in result["missing"]:
+        missing = result.get("missing", [])
+
+        if missing:
+            for skill in missing:
                 st.error(skill)
         else:
             st.success("No missing skills")
 
-    st.write("---")
+    st.divider()
 
-    st.subheader("Resume Skills")
+    st.subheader("🛠 Resume Skills")
 
-    st.write(", ".join(result["resume_skills"]))
+    resume_skills = result.get("resume_skills", [])
 
-    st.subheader("Job Description Skills")
+    if resume_skills:
+        st.write(", ".join(resume_skills))
+    else:
+        st.warning("Resume skills not found.")
 
-    st.write(", ".join(result["jd_skills"]))
+    st.divider()
+
+    st.subheader("📄 Job Description Skills")
+
+    jd_skills = result.get("jd_skills", [])
+
+    if jd_skills:
+        st.write(", ".join(jd_skills))
+    else:
+        st.warning("Job description skills not found.")

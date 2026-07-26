@@ -4,10 +4,12 @@ import streamlit as st
 from utils.parser import ResumeParser
 from utils.extractor import *
 from utils.skills import extract_skills
-from utils.ats import calculate_ats_score
+from utils.ats import ATS
 from utils.predictor import predict_resume_role
-from utils.gemini_ai import get_resume_feedback
+from utils.gemini_ai import analyze_resume
 from database.database import save_resume
+from utils.ats import calculate_ats_score
+
 # Upload Folder
 UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -49,18 +51,24 @@ if uploaded_file:
     # =============================
     st.subheader("👤 Candidate Details")
 
+    name = extract_name(resume_text)
+    email = extract_email(resume_text)
+    phone = extract_phone(resume_text)
+    github = extract_github(resume_text)
+    linkedin = extract_linkedin(resume_text)
+
     col1, col2 = st.columns(2)
 
     with col1:
         st.write("### Personal Information")
-        st.write("**Name:**", extract_name(resume_text))
-        st.write("**Email:**", extract_email(resume_text))
-        st.write("**Phone:**", extract_phone(resume_text))
+        st.write("**Name:**", name)
+        st.write("**Email:**", email)
+        st.write("**Phone:**", phone)
 
     with col2:
         st.write("### Professional Links")
-        st.write("**GitHub:**", extract_github(resume_text))
-        st.write("**LinkedIn:**", extract_linkedin(resume_text))
+        st.write("**GitHub:**", github)
+        st.write("**LinkedIn:**", linkedin)
 
     st.divider()
 
@@ -89,17 +97,18 @@ if uploaded_file:
         placeholder="Paste Job Description here..."
     )
 
-    ats_score = calculate_ats_score(
+    ats_result = ATS.calculate_score(
         resume_text,
         jd if jd else ""
     )
+
+    ats_score = ats_result["score"]
 
     st.metric("ATS Score", f"{ats_score}%")
     st.progress(min(ats_score / 100, 1.0))
 
     st.divider()
 
-    
     # =============================
     # ML Prediction
     # =============================
@@ -132,11 +141,11 @@ if uploaded_file:
     if st.button("💾 Save Resume"):
 
         save_resume(
-            extract_name(resume_text),
-            extract_email(resume_text),
-            extract_phone(resume_text),
-            extract_github(resume_text),
-            extract_linkedin(resume_text),
+            name,
+            email,
+            phone,
+            github,
+            linkedin,
             ", ".join(skills),
             ats_score,
             role,
@@ -156,7 +165,7 @@ if uploaded_file:
 
         with st.spinner("Analyzing Resume..."):
 
-            feedback = get_resume_feedback(
+            feedback = analyze_resume(
                 resume_text,
                 jd if jd else ""
             )
