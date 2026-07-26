@@ -1,11 +1,17 @@
 import streamlit as st
 from auth.login import login_page
+from database.database import create_database
+
+create_database()
 
 st.set_page_config(
     page_title="AI Resume Screening",
     page_icon="📄",
     layout="wide"
 )
+from database.database import create_database
+
+create_database()
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False

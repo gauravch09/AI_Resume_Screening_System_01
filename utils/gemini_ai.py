@@ -1,7 +1,6 @@
 import os
 from dotenv import load_dotenv
 import google.generativeai as genai
-from utils.gemini_ai import get_resume_feedback
 
 # Load Environment Variables
 load_dotenv()
